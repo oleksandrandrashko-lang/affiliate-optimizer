@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affiliate Optimizer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --danger-bg:#fff0f0;--danger:#8b1f1f;
+  --warn-bg:#fff7ed;--warn:#7a3f00;
+  --success-bg:#f0f7ea;--success:#2a5a0a;
+  --info-bg:#f0f6ff;--info:#0c3d7a;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1c;--bg2:#252525;--bg3:#2e2e2e;
+    --text:#e8e8e6;--text2:#999;--text3:#666;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+    --danger-bg:#2a1010;--danger:#f09595;
+    --warn-bg:#2a1e0a;--warn:#f5c47a;
+    --success-bg:#0f2208;--success:#97c459;
+    --info-bg:#081428;--info:#85b7eb;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--text);background:var(--bg3);min-height:100vh;padding:2rem 1rem}
+.container{max-width:780px;margin:0 auto}
+header{margin-bottom:2rem}
+header h1{font-size:20px;font-weight:600;margin-bottom:4px}
+header p{font-size:13px;color:var(--text2)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem}
+.tabs{display:flex;border-bottom:0.5px solid var(--border);margin-bottom:1.5rem;gap:0}
+.tab{padding:8px 20px;font-size:13px;cursor:pointer;border:none;background:none;color:var(--text2);border-bottom:2px solid transparent;transition:color .15s;font-family:inherit}
+.tab.active{color:var(--text);border-bottom-color:var(--text);font-weight:500}
+.tab:hover{color:var(--text)}
+.panel{display:none}.panel.active{display:block}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px;font-weight:500}
+input,select,textarea{width:100%;font-size:13px;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--text2)}
+textarea{min-height:180px;resize:vertical;font-family:'SF Mono','Fira Code',monospace;font-size:12px;line-height:1.5}
+.hint{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.5}
+.btn{padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:inherit;transition:background .15s}
+.btn:hover{background:var(--bg2)}
+.btn-primary{background:var(--text);color:var(--bg);border-color:var(--text);width:100%;margin-top:8px}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500;white-space:nowrap}
+.badge-decrease{background:var(--warn-bg);color:var(--warn)}
+.badge-bump{background:var(--success-bg);color:var(--success)}
+.badge-pause{background:var(--danger-bg);color:var(--danger)}
+.badge-skip{background:var(--bg2);color:var(--text2)}
+.offer-group{margin-bottom:1.5rem}
+.offer-title{font-size:13px;font-weight:600;margin-bottom:8px;padding-bottom:8px;border-bottom:0.5px solid var(--border)}
+.source-card{background:var(--bg2);border-radius:var(--radius);padding:10px 12px;margin-bottom:6px}
+.source-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.source-id{font-family:'SF Mono','Fira Code',monospace;font-size:13px;font-weight:500}
+.source-meta{display:flex;gap:16px;font-size:12px;color:var(--text2);flex-wrap:wrap}
+.source-meta b{color:var(--text);font-weight:500}
+.source-action{font-size:12px;color:var(--text2);margin-top:5px}
+.source-action b{color:var(--text);font-weight:600}
+.source-note{font-size:11px;color:var(--text3);margin-top:3px}
+.out-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.out-label{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.btn-copy{padding:4px 12px;font-size:11px;cursor:pointer;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-family:inherit}
+.btn-copy:hover{background:var(--bg2)}
+.out-block{background:var(--bg3);border-radius:var(--radius);padding:12px 14px;font-family:'SF Mono','Fira Code',monospace;font-size:12px;white-space:pre-wrap;line-height:1.7;color:var(--text);margin-bottom:16px;border:0.5px solid var(--border)}
+.warn-box{background:var(--danger-bg);border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--danger);margin-bottom:12px;line-height:1.6}
+.err{background:var(--danger-bg);color:var(--danger);border-radius:var(--radius);padding:8px 12px;font-size:13px;margin-bottom:10px}
+.divider{border:none;border-top:0.5px solid var(--border);margin:1.5rem 0}
+.empty{color:var(--text3);font-size:13px;text-align:center;padding:3rem 0}
+.img-drop{border:1.5px dashed var(--border2);border-radius:var(--radius-lg);padding:2.5rem;text-align:center;cursor:pointer;transition:background .15s;margin-bottom:12px}
+.img-drop:hover{background:var(--bg2)}
+.img-drop p{font-size:13px;color:var(--text2);margin-bottom:4px}
+.img-drop small{font-size:11px;color:var(--text3)}
+#previewImg{max-width:100%;border-radius:var(--radius);margin-bottom:12px;display:none;border:0.5px solid var(--border)}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Affiliate Optimizer</h1>
+    <p>Аналіз сорсів, TG меседж та рядки для Google Sheet</p>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('paste')">Вставити текст (TSV)</button>
+      <button class="tab" onclick="switchTab('image')">Завантажити скрін</button>
+    </div>
+
+    <div id="panel-paste" class="panel active">
+      <div class="field-row">
+        <div>
+          <label>Partner ID</label>
+          <input type="text" id="p-partnerId" placeholder="3506">
+        </div>
+        <div>
+          <label>Дата створення</label>
+          <input type="text" id="p-creationDate" placeholder="01.05.2026 14:30:00">
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label>Дані з Tableau — copy-paste (TSV)</label>
+        <p class="hint" style="margin-bottom:6px">Колонки через таб: <code>channel_name · country · subchannel · conversions · fqroi% · affise_payout · max_cpa_affise</code><br>Опціонально 8-ма колонка: sub3</p>
+        <textarea id="p-rawData" placeholder="773 - [Esp-Speaking] [US] [WAP+WEB] OneAmour	US	2314 [8654595]	240	-3.2	1.70	1.48
+773 - [Esp-Speaking] [US] [WAP+WEB] OneAmour	US	2478 [8682610]	81	-46.3	1.70	0.74
+1085 - [MX] [WAP+WEB] GentLove	MX	1750 [8654635]	1341	-19.5	0.15	0.10
+1085 - [MX] [WAP+WEB] GentLove	MX	2555_c [8693580]	541	-87.9	0.20	0.00"></textarea>
+      </div>
+      <div id="p-err" style="display:none"></div>
+      <button class="btn btn-primary" onclick="analyzePaste()">Аналізувати</button>
+    </div>
+
+    <div id="panel-image" class="panel">
+      <div class="field-row">
+        <div>
+          <label>Partner ID</label>
+          <input type="text" id="i-partnerId" placeholder="3506">
+        </div>
+        <div>
+          <label>Дата створення</label>
+          <input type="text" id="i-creationDate" placeholder="01.05.2026 14:30:00">
+        </div>
+      </div>
+      <div style="margin-bottom:8px">
+        <label>Anthropic API Key</label>
+        <input type="password" id="i-apiKey" placeholder="sk-ant-...">
+        <p class="hint">Ключ використовується тільки локально, не зберігається і не передається нікуди крім api.anthropic.com</p>
+      </div>
+      <div class="img-drop" id="dropZone" onclick="document.getElementById('imgInput').click()" ondragover="event.preventDefault();this.style.background='var(--bg2)'" ondragleave="this.style.background=''" ondrop="handleDrop(event)">
+        <p>Натисніть або перетягніть скрін з Tableau</p>
+        <small>PNG, JPG — вкладка "for partners"</small>
+      </div>
+      <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+      <img id="previewImg">
+      <div id="i-err" style="display:none"></div>
+      <button class="btn btn-primary" id="analyzeImgBtn" onclick="analyzeImage()">Аналізувати скрін</button>
+    </div>
+  </div>
+
+  <div id="resultsCard" class="card" style="display:none">
+    <div id="resultsContent"><div class="empty">Ще немає результатів</div></div>
+  </div>
+</div>
+
+<script>
+const MIN_CONV_STD=20, MIN_CONV_HIGH=15, HIGH_PAYOUT=2.0;
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',['paste','image'][i]===name);
+  });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+function roundTo05(v){return Math.round(v/0.05)*0.05}
+function fmt2(v){return '$'+v.toFixed(2)}
+
+function getNow(){
+  const n=new Date(),p=x=>String(x).padStart(2,'0');
+  return `${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()} ${p(n.getHours())}:${p(n.getMinutes())}:00`;
+}
+
+function getApply(cs){
+  let d;
+  try{const m=cs.match(/(\d+)\.(\d+)\.(\d+)\s+(\d+):(\d+)/);d=new Date(m[3],m[2]-1,m[1],m[4],m[5]);}
+  catch(e){d=new Date();}
+  d=new Date(d.getTime()+24*60*60*1000);
+  const p=x=>String(x).padStart(2,'0');
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:00`;
+}
+
+function classifySrc(conv,fqroi,afPayout,maxCpa){
+  const minConv=afPayout>=HIGH_PAYOUT?MIN_CONV_HIGH:MIN_CONV_STD;
+  if(conv<minConv) return{action:'skip',reason:`мало конв. (${conv} < ${minConv})`,newPayout:null};
+  if(fqroi>10){
+    const np=roundTo05(maxCpa);
+    return np>afPayout?{action:'bump',reason:'',newPayout:np}:{action:'skip',reason:'Max CPA не вище поточного',newPayout:null};
+  }
+  if(fqroi>=-10) return{action:'skip',reason:'FQROI в нормі',newPayout:null};
+  if(fqroi>=-55){
+    const np=roundTo05(maxCpa);
+    return np<afPayout?{action:'decrease',reason:'',newPayout:np}:{action:'skip',reason:'Max CPA не нижче поточного',newPayout:null};
+  }
+  return{action:'pause-warn',reason:'FQROI < -55% — потрібне підтвердження',newPayout:0};
+}
+
+function parseTSV(raw){
+  const sources=[];
+  for(const line of raw.trim().split('\n').map(l=>l.trim()).filter(l=>l)){
+    const p=line.split(/\t/);
+    if(p.length<7) continue;
+    const offerRaw=p[0].trim(),country=p[1].trim().toUpperCase(),sub=p[2].trim();
+    const conv=parseInt(p[3]),fqroi=parseFloat(p[4]),afPayout=parseFloat(p[5]),maxCpa=parseFloat(p[6]);
+    const sub3=p[7]?p[7].trim():null;
+    if(isNaN(conv)||isNaN(fqroi)||isNaN(afPayout)||isNaN(maxCpa)) continue;
+    const m=offerRaw.match(/^(\d+)/);
+    const offerId=m?m[1]:offerRaw;
+    const offerShort=offerRaw.replace(/\s*-\s*\[[\w\d]+\]\s*$/,'').trim();
+    sources.push({offerId,offerShort,country,sub,conv,fqroi,afPayout,maxCpa,sub3});
+  }
+  return sources;
+}
+
+function buildAndRender(sources,partnerId,creationDate){
+  const creation=creationDate||getNow();
+  const applyDate=getApply(creation);
+
+  const classified=sources.map(s=>({...s,...classifySrc(s.conv,s.fqroi,s.afPayout,s.maxCpa)}));
+
+  const byOffer={};
+  for(const s of classified){
+    if(!byOffer[s.offerId]) byOffer[s.offerId]={offerShort:s.offerShort,offerId:s.offerId,sources:[]};
+    byOffer[s.offerId].sources.push(s);
+  }
+
+  const actionItems=classified.filter(s=>s.action==='bump'||s.action==='decrease');
+  const warnItems=classified.filter(s=>s.action==='pause-warn');
+
+  let tgLines=[];
+  for(const og of Object.values(byOffer)){
+    const acts=og.sources.filter(s=>s.action==='bump'||s.action==='decrease');
+    if(!acts.length) continue;
+    tgLines.push(og.offerShort);
+    for(const s of acts){
+      tgLines.push(`${s.sub} - ${s.action==='bump'?'increase':'decrease'} ${fmt2(s.afPayout)} -> ${fmt2(s.newPayout)}`);
+    }
+    tgLines.push('');
+  }
+  if(tgLines[tgLines.length-1]==='') tgLines.pop();
+
+  const sheetRows=[];
+  for(const s of [...actionItems,...warnItems]){
+    sheetRows.push([creation,s.offerId,partnerId||'',s.sub,s.sub3||'',s.country,'18+ reg','1',
+      s.newPayout!==null?s.newPayout.toFixed(2):'0.00',applyDate].join('\t'));
+  }
+
+  let html='';
+  for(const og of Object.values(byOffer)){
+    html+=`<div class="offer-group"><div class="offer-title">${esc(og.offerShort)}</div>`;
+    for(const s of og.sources){
+      const bc={bump:'badge-bump',decrease:'badge-decrease','pause-warn':'badge-pause',skip:'badge-skip'}[s.action];
+      const bl={bump:'bump ↑',decrease:'decrease ↓','pause-warn':'⚠ пауза?',skip:'пропустити'}[s.action];
+      html+=`<div class="source-card">
+        <div class="source-header"><span class="source-id">${esc(s.sub)}</span><span class="badge ${bc}">${bl}</span></div>
+        <div class="source-meta">
+          <span>Conv: <b>${s.conv}</b></span>
+          <span>FQROI: <b>${s.fqroi.toFixed(1)}%</b></span>
+          <span>Affise: <b>${fmt2(s.afPayout)}</b></span>
+          <span>Max CPA: <b>${fmt2(s.maxCpa)}</b></span>
+        </div>`;
+      if(s.action==='pause-warn'){
+        html+=`<div class="source-action" style="color:var(--danger);margin-top:5px">Потребує підтвердження (FQROI ${s.fqroi.toFixed(1)}%)</div>`;
+      } else if(s.action!=='skip'){
+        html+=`<div class="source-action" style="margin-top:5px">${fmt2(s.afPayout)} → <b>${fmt2(s.newPayout)}</b></div>`;
+      } else if(s.reason){
+        html+=`<div class="source-note">${esc(s.reason)}</div>`;
+      }
+      html+='</div>';
+    }
+    html+='</div>';
+  }
+
+  if(warnItems.length){
+    html+=`<div class="warn-box">Сорси на паузу — потрібне підтвердження: ${warnItems.map(s=>s.sub+' ('+s.fqroi.toFixed(1)+'%)').join(', ')}</div>`;
+  }
+
+  html+='<div class="divider"></div>';
+
+  if(tgLines.length){
+    html+=`<div class="out-header"><span class="out-label">TG меседж</span><button class="btn-copy" onclick="copyText('out-tg',this)">копіювати</button></div>
+    <div class="out-block" id="out-tg">${esc(tgLines.join('\n'))}</div>`;
+  } else {
+    html+=`<p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Немає сорсів для оптимізації.</p>`;
+  }
+
+  if(sheetRows.length){
+    html+=`<div class="out-header"><span class="out-label">Google Sheet рядки</span><button class="btn-copy" onclick="copyText('out-sheet',this)">копіювати</button></div>
+    <div class="out-block" id="out-sheet">${esc(sheetRows.join('\n'))}</div>`;
+  }
+
+  document.getElementById('resultsContent').innerHTML=html;
+  document.getElementById('resultsCard').style.display='block';
+  document.getElementById('resultsCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function copyText(id,btn){
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{
+    const o=btn.textContent;btn.textContent='скопійовано!';setTimeout(()=>btn.textContent=o,1500);
+  });
+}
+
+function analyzePaste(){
+  const raw=document.getElementById('p-rawData').value.trim();
+  const partnerId=document.getElementById('p-partnerId').value.trim();
+  const creationDate=document.getElementById('p-creationDate').value.trim();
+  const errEl=document.getElementById('p-err');
+  errEl.style.display='none';
+  if(!raw){errEl.innerHTML='<div class="err">Вставте дані з Tableau</div>';errEl.style.display='block';return}
+  const sources=parseTSV(raw);
+  if(!sources.length){errEl.innerHTML='<div class="err">Не вдалось розпарсити. Перевірте формат — розділювач має бути TAB.</div>';errEl.style.display='block';return}
+  buildAndRender(sources,partnerId,creationDate);
+}
+
+let imageBase64=null,imageMime='image/png';
+
+function handleFile(file){
+  if(!file) return;
+  imageMime=file.type||'image/png';
+  const reader=new FileReader();
+  reader.onload=e=>{
+    imageBase64=e.target.result.split(',')[1];
+    const img=document.getElementById('previewImg');
+    img.src=e.target.result;img.style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleDrop(e){
+  e.preventDefault();document.getElementById('dropZone').style.background='';
+  const file=e.dataTransfer.files[0];
+  if(file&&file.type.startsWith('image/')) handleFile(file);
+}
+
+async function analyzeImage(){
+  const partnerId=document.getElementById('i-partnerId').value.trim();
+  const creationDate=document.getElementById('i-creationDate').value.trim();
+  const apiKey=document.getElementById('i-apiKey').value.trim();
+  const errEl=document.getElementById('i-err');
+  errEl.style.display='none';
+  if(!apiKey){errEl.innerHTML='<div class="err">Введіть Anthropic API Key</div>';errEl.style.display='block';return}
+  if(!imageBase64){errEl.innerHTML='<div class="err">Завантажте скрін</div>';errEl.style.display='block';return}
+
+  const btn=document.getElementById('analyzeImgBtn');
+  btn.innerHTML='<span class="spinner"></span>Аналізую...';btn.disabled=true;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:'claude-opus-4-5',
+        max_tokens:2000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:imageMime,data:imageBase64}},
+          {type:'text',text:`Це скрін з Tableau "for partners". Витягни всі рядки з сорсами (виключи рядки Total і Grand Total) у форматі TSV.
+
+Колонки через TAB:
+channel_name\tcountry\tsubchannel\tconversions\tfqroi_pct\taffise_payout\tmax_cpa_affise
+
+Правила:
+- channel_name: повна назва оферу (наприклад "773 - [Esp-Speaking] [US] [WAP+WEB] OneAmour - PPL 18+")
+- country: ISO код (US, MX, CO тощо)
+- subchannel: значення субканалу (наприклад "2314 [8654595]")
+- conversions: ціле число
+- fqroi_pct: число (наприклад -3.2, -46.3, порожнє поле = 0)
+- affise_payout: число без знаку долара
+- max_cpa_affise: число без знаку долара (колонка "Max CPA (affise)")
+
+Якщо значення відсутнє — постав 0.
+Поверни ТІЛЬКИ TSV рядки, без пояснень, без заголовку, без markdown.`}
+        ]}]}
+      )
+    });
+    const data=await resp.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.content?.filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    if(!text) throw new Error('Порожня відповідь від API');
+    const sources=parseTSV(text);
+    if(!sources.length) throw new Error('Не вдалось розпарсити відповідь. Спробуйте ще раз або скористайтесь вкладкою TSV.');
+    buildAndRender(sources,partnerId,creationDate);
+  }catch(e){
+    errEl.innerHTML=`<div class="err">Помилка: ${esc(e.message)}</div>`;errEl.style.display='block';
+  }finally{
+    btn.innerHTML='Аналізувати скрін';btn.disabled=false;
+  }
+}
+</script>
+</body>
+</html>
